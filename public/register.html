@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account</title>
+    <link rel="stylesheet" href="register.css">
+</head>
+
+<body>
+
+<header class="cuny-header">
+    <img src="cuny-logo.webp" alt="CUNY Logo" class="cuny-logo-img" />
+  </header>
+ 
+<div class="container">
+
+    <h2 class="form-title">Enter Personal Information</h2>
+
+    <div class="form-group">
+        <label>Full Name</label>
+        <input id="fullName" type="text" placeholder="John Doe">
+    </div>
+
+    <div class="form-group">
+        <label>Email Address</label>
+        <input id="email" type="email" placeholder="example@domain.com">
+    </div>
+
+    <div class="form-group">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Enter a strong password">
+    </div>
+
+    <div class="form-group">
+        <label>Phone Number (WhatsApp)</label>
+        <input id="phone" type="text" placeholder="+18443512074">
+    </div>
+
+    <div class="form-group">
+        <label>Context‑Aware MFA</label>
+        <button type="button" id="mfaToggle" class="toggle-btn toggle-on">
+            Context‑Aware MFA: ON
+        </button>
+        <input type="hidden" id="mfaEnabled" value="true">
+    </div>
+
+    <button class="submit-btn" onclick="registerUser()">Continue</button>
+
+    <div class="footer-link">
+        <a href="index.html">Already have an account? Login</a>
+    </div>
+
+</div>
+
+<script>
+let mfaState = true;
+
+document.getElementById("mfaToggle").onclick = () => {
+    mfaState = !mfaState;
+
+    const btn = document.getElementById("mfaToggle");
+    const hidden = document.getElementById("mfaEnabled");
+
+    if (mfaState) {
+        btn.className = "toggle-btn toggle-on";
+        btn.innerText = "Context‑Aware MFA: ON";
+        hidden.value = "true";
+    } else {
+        btn.className = "toggle-btn toggle-off";
+        btn.innerText = "Context‑Aware MFA: OFF";
+        hidden.value = "false";
+    }
+};
+
+async function registerUser() {
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const mfaEnabled = document.getElementById("mfaEnabled").value === "true";
+
+    if (!fullName || !email || !password) {
+        alert("Please fill out all required fields.");
+        return;
+    }
+
+    const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            fullName,
+            email,
+            password,
+            phone,
+            mfaEnabled
+        })
+    });
+
+    const data = await res.json();
+
+    if (data.status === "ok") {
+        alert("Account created successfully!");
+        window.location.href = "index.html";
+    } else {
+        alert(data.message || "Registration failed.");
+    }
+}
+</script>
+
+</body>
+</html>
